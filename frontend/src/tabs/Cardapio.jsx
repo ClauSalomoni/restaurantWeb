@@ -13,7 +13,9 @@ const CATEGORIES = [
 ];
 
 export const Cardapio = () => {
-  const [reserva, setReserva] = useState("");
+  // Reservas futuras e confirmadas do cliente (o pedido antecipado vai para uma delas)
+  const [reservas, setReservas] = useState([]);
+  const [reservaSelecionadaId, setReservaSelecionadaId] = useState(null);
   const [categorySelected, setCategorySelected] = useState("todos");
   const [cardapioItems, setCardapioItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -90,6 +92,53 @@ export const Cardapio = () => {
       });
   }, []);
 
+  // Busca as reservas do cliente. Roda ao abrir a página e de novo quando ele faz login/logout.
+  useEffect(() => {
+    const carregarReservas = () => {
+      api
+        .get("/reservas/minhas")
+        .then((res) => {
+          const agora = new Date();
+          const proximas = res.data
+            .filter((reserva) => reserva.status === "CONFIRMED" && new Date(reserva.data) > agora)
+            .sort((a, b) => new Date(a.data) - new Date(b.data)); // a mais próxima primeiro
+          setReservas(proximas);
+        })
+        .catch(() => setReservas([])); // ex: não está logado
+    };
+
+    carregarReservas();
+    window.addEventListener("auth-change", carregarReservas);
+    return () => window.removeEventListener("auth-change", carregarReservas);
+  }, []);
+
+  // Se o cliente não escolheu nenhuma, usa a reserva mais próxima
+  const reservaSelecionada =
+    reservas.find((reserva) => reserva.id === reservaSelecionadaId) || reservas[0];
+
+  // Envia o pedido para o backend. Devolve true se deu certo (o carrinho usa isso para limpar as observações)
+  const confirmarPedido = async (observacoes) => {
+    if (!reservaSelecionada) {
+      alert("Para fazer o pedido antecipado você precisa estar logado e ter uma reserva.");
+      return false;
+    }
+
+    try {
+      const res = await api.post("/pedidos", {
+        reservationId: reservaSelecionada.id,
+        itens: itensPedido[0].map((item) => ({ menuItemId: item.id, quantidade: item.qtd })),
+        observacoes,
+      });
+
+      setItensPedido([[], 0]); // esvazia o carrinho
+      alert(`Pedido #${res.data.pedido.id} confirmado! Ele estará pronto na sua reserva.`);
+      return true;
+    } catch (err) {
+      alert(err.response?.data?.error || "Erro ao confirmar o pedido.");
+      return false;
+    }
+  };
+
   // Garantindo ARRAY
   const safeItems = Array.isArray(cardapioItems) ? cardapioItems : [];
 
@@ -102,7 +151,11 @@ export const Cardapio = () => {
     <div className="flex flex-col min-h-screen w-full bg-[#fff7ff]">
       <Header qtdItens={itensPedido[0].length} valor={itensPedido[1]} />
       <main className="flex flex-col">
-        <div>{reserva ? <ReservaAlert /> : null}</div>
+        <ReservaAlert
+          reservas={reservas}
+          reservaSelecionada={reservaSelecionada}
+          onTrocarReserva={setReservaSelecionadaId}
+        />
 
         <div className="m-7">
           <h1 className="font-['coolvetica'] text-4xl">Cardápio Antecipado</h1>
@@ -170,6 +223,7 @@ export const Cardapio = () => {
                 itens={itensPedido[0]}
                 valorTotal={itensPedido[1]}
                 atualizarPedido={alterarQtdItemPedido}
+                confirmarPedido={confirmarPedido}
               ></CarrinhoModal>
             </div>
           )}

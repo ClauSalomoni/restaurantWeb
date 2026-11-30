@@ -1,11 +1,16 @@
+import { useState } from "react";
 import { Info } from "lucide-react";
 import { Header } from "../../components/Header";
 import { Calendario } from "../../components/Calendario";
 import { ConfirmarReservaModal } from "../../components/ConfirmarReservaModal";
 
 export const Reservas = () => {
+  // O dia fica aqui (no "pai") porque o Calendario escolhe o dia
+  // e o ConfirmarReservaModal precisa saber qual foi escolhido
+  const [diaSelecionado, setDiaSelecionado] = useState(null);
+
   return (
-    <div className="flex flex-col h-screen w-full bg-[#fff7ff]">
+    <div className="flex flex-col min-h-screen w-full bg-[#fff7ff]">
       <Header></Header>
       <main className="flex flex-col">
         <div className="m-7">
@@ -35,9 +40,12 @@ export const Reservas = () => {
               </div>
             </div>
           </div>
-          <div className="flex flex-row justify-between mt-10">
-            <Calendario></Calendario>
-            <ConfirmarReservaModal></ConfirmarReservaModal>
+          <div className="flex flex-row justify-between gap-6 mt-10 mb-10">
+            <Calendario
+              diaSelecionado={diaSelecionado}
+              onSelecionarDia={setDiaSelecionado}
+            ></Calendario>
+            <ConfirmarReservaModal diaSelecionado={diaSelecionado}></ConfirmarReservaModal>
           </div>
         </div>
       </main>

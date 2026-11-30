@@ -19,12 +19,36 @@
 | Método | Endpoint | Acesso | Body (JSON) | Respostas |
 | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/cardapio` | Público | — | `200` Array de `MenuItem` |
+| `GET` | `/cardapio/admin` | `ADMIN` ou `EMPLOYEE` ativo | — | `200` Array de `MenuItem` **incluindo os pausados** (`available: false`) |
 | `POST` | `/cardapio/admin` | `ADMIN` ou `EMPLOYEE` ativo | `{ "title": "string", "description": "string", "price": 49.90, "category": "ENTRADA \| PRATO_PRINCIPAL \| SOBREMESA", "available": true }` | `201` Prato criado<br>`400` Campos obrigatórios ausentes<br>`401` / `403` Não autorizado |
 | `PUT` | `/cardapio/admin/:id` | `ADMIN` ou `EMPLOYEE` ativo | `{ "title"?: "string", "description"?: "string", "price"?: 55.00, "category"?: "string", "available"?: false }` | `200` Prato atualizado<br>`404` Prato não encontrado |
 
 ---
 
-## 3. Usuários e Equipe
+## 3. Reservas
+
+> Reservas apenas sexta (19h00), sábado (19h00) e domingo (12h30). O cliente escolhe só o dia; o backend escolhe a primeira mesa livre.
+
+| Método | Endpoint | Acesso | Body (JSON) | Respostas |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/reservas/disponibilidade/:data` | Público | — (data no formato `AAAA-MM-DD`) | `200` `{ data, mesasDisponiveis }`<br>`400` Data inválida |
+| `POST` | `/reservas` | Usuário logado | `{ "data": "2024-10-18" }` | `201` `{ message, reserva: { id, data, mesa, status } }`<br>`400` Dia fechado, data passada, já reservou nesse dia ou sem mesas livres<br>`401` Não logado |
+| `GET` | `/reservas/minhas` | Usuário logado | — | `200` Array de `{ id, data, status, mesa }` (mais recentes primeiro) |
+| `PATCH` | `/reservas/:id/cancelar` | Dono da reserva | — | `200` Reserva cancelada<br>`400` Não está confirmada ou já passou<br>`404` Reserva não encontrada (ou é de outro usuário) |
+
+---
+
+## 4. Pedidos
+
+> Pedido antecipado: sempre ligado a uma reserva confirmada e futura do próprio usuário. O preço de cada item vem do banco (o front-end só manda o id e a quantidade).
+
+| Método | Endpoint | Acesso | Body (JSON) | Respostas |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/pedidos` | Usuário logado | `{ "reservationId": 2, "itens": [{ "menuItemId": 1, "quantidade": 2 }], "observacoes"?: "string" }` | `201` `{ message, pedido: { id, total, status } }`<br>`400` Dados inválidos, reserva já passou ou prato indisponível<br>`404` Reserva não encontrada (ou é de outro usuário) |
+
+---
+
+## 5. Usuários e Equipe
 
 > Todas as rotas abaixo exigem `ADMIN`.
 
@@ -37,11 +61,11 @@
 
 ---
 
-## 4. Telas do Front-end (React Router)
+## 6. Telas do Front-end (React Router)
 
 | Rota | Tela | Acesso | Endpoints utilizados |
 | :--- | :--- | :--- | :--- |
-| `/` | `Reservas` | Público | — |
-| `/cardapio` | `Cardapio` | Público (filtra `available !== false`) | `GET /cardapio` |
-| `/cardapio/admin` | `AdminCardapio` | `ADMIN` ou `EMPLOYEE` ativo | `GET /cardapio`, `POST /cardapio/admin`, `PUT /cardapio/admin/:id` |
+| `/` | `Reservas` | Público (confirmar exige login) | `GET /reservas/disponibilidade/:data`, `POST /reservas` |
+| `/cardapio` | `Cardapio` | Público (pedir exige login e reserva) | `GET /cardapio`, `GET /reservas/minhas`, `POST /pedidos` |
+| `/cardapio/admin` | `AdminCardapio` | `ADMIN` ou `EMPLOYEE` ativo | `GET /cardapio/admin`, `POST /cardapio/admin`, `PUT /cardapio/admin/:id` |
 | `/employees` | `AdminUsers` | `ADMIN` | `GET /users/employees`, `PATCH /users/employees/promote`, `PUT /users/employees/:id/activate` |

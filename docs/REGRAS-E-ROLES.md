@@ -68,3 +68,11 @@ O sistema possui três níveis de acesso controlados pelo `role` e pelo booleano
 * **Categorias (`MenuItem.category`):** `ENTRADA`, `PRATO_PRINCIPAL` e `SOBREMESA`.
 * **Disponibilidade (`available`):** Pratos com `available: false` ficam ocultos para clientes, mas permanecem visíveis na tela de gestão para reativação.
 * **Ficha Técnica (`MenuItemIngredient`):** Quantidades sempre na unidade base do insumo (`KG`, `G`, `L`, `ML`, `UN`), com precisão de até 3 casas decimais. --> -->
+---
+
+## 5. Reservas e Impressão na Cozinha
+
+* **Dias e horários:** reservas apenas sexta (19h00), sábado (19h00) e domingo (12h30). O cliente escolhe o dia e o backend escolhe a primeira mesa livre. Um cliente só pode ter uma reserva por dia.
+* **Cancelamento:** o cliente cancela pelo menu "Minhas reservas". A reserva não é apagada: o `status` vira `CANCELLED` e a mesa volta a ficar livre.
+* **Impressão das reservas (manual):** `npm run imprimir:reservas -- AAAA-MM-DD` (sem data = hoje) imprime uma folha para cada reserva `CONFIRMED` do dia, com a mesa, o cliente e os pedidos antecipados. A impressão automática fica para quando os pedidos presenciais forem implementados.
+* **Impressora:** endereço configurado em `PRINTER_HOST` / `PRINTER_PORT` no `.env`. Para testes, use o emulador em `printer-emulator/`.
