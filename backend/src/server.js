@@ -8,6 +8,7 @@ import userRoutes from './routes/userRoutes.js'
 import cardapioRoutes from './routes/cardapioRoutes.js';
 import reservaRoutes from './routes/reservaRoutes.js';
 import pedidoRoutes from './routes/pedidoRoutes.js';
+import atendimentoRoutes from './routes/atendimentoRoutes.js';
 
 
 const app = express()
@@ -20,6 +21,7 @@ app.use('/users', userRoutes);
 app.use('/cardapio', cardapioRoutes);
 app.use('/reservas', reservaRoutes);
 app.use('/pedidos', pedidoRoutes);
+app.use('/atendimento', atendimentoRoutes); // usado pelo app dos funcionários (smart-printer-sa)
 
 const port = process.env.SERVER_PORT
 

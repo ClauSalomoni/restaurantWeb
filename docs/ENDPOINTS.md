@@ -48,7 +48,21 @@
 
 ---
 
-## 5. Usuários e Equipe
+## 5. Atendimento Presencial (app dos funcionários `smart-printer-sa`)
+
+> Todas as rotas abaixo exigem `ADMIN` ou `EMPLOYEE` ativo. Uma mesa com reserva confirmada para hoje não pode ser aberta. Se a impressora falhar, o pedido/fechamento é salvo mesmo assim e a resposta traz um `aviso`.
+
+| Método | Endpoint | Acesso | Body (JSON) | Respostas |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/atendimento/mesas` | Equipe | — | `200` Array de `{ numero, situacao: "LIVRE \| OCUPADA \| RESERVADA", sessaoId }` |
+| `POST` | `/atendimento/mesas/:numero/abrir` | Equipe | — | `201` Mesa aberta (cria `TableSession`)<br>`400` Mesa ocupada ou reservada hoje<br>`404` Mesa não encontrada |
+| `GET` | `/atendimento/sessoes` | Equipe | — | `200` Mesas abertas: `{ id, mesa, abertaEm, total, pedidos: [{ id, horario, observacoes, impresso, total, itens: [{ nome, quantidade, subtotal }] }] }` |
+| `POST` | `/atendimento/sessoes/:id/pedidos` | Equipe | `{ "itens": [{ "menuItemId": 1, "quantidade": 2 }], "observacoes"?: "string" }` | `201` Pedido salvo e impresso na cozinha (`printStatus` PRINTED/FAILED)<br>`404` Mesa não está aberta |
+| `POST` | `/atendimento/sessoes/:id/fechar` | Equipe | — | `200` Conta impressa e mesa fechada `{ message, total, aviso }`<br>`404` Mesa não está aberta |
+
+---
+
+## 6. Usuários e Equipe
 
 > Todas as rotas abaixo exigem `ADMIN`.
 
@@ -61,7 +75,7 @@
 
 ---
 
-## 6. Telas do Front-end (React Router)
+## 7. Telas do Front-end (React Router)
 
 | Rota | Tela | Acesso | Endpoints utilizados |
 | :--- | :--- | :--- | :--- |
