@@ -1,5 +1,4 @@
-import { MenuItem } from '../models/relations.js';
-import Product from '../models/Product.model.js';
+import { MenuItem, MenuItemIngredient } from '../models/relations.js';
 
 //GET
 export const getCardapio = async (req, res) => {
@@ -31,6 +30,21 @@ export const getCardapio = async (req, res) => {
   }
 };
 
+// GET /cardapio/admin (Protegida: ADMIN ou EMPLOYEE ativo)
+// Diferente do GET público, traz TAMBÉM os pratos pausados, para a equipe poder reativá-los
+export const getCardapioAdmin = async (req, res) => {
+  try {
+    const items = await MenuItem.findAll({
+      order: [['title', 'ASC']],
+    });
+
+    return res.json(items);
+  } catch (error) {
+    console.error('Erro ao buscar cardápio (admin):', error);
+    return res.status(500).json({ error: 'Erro ao buscar cardápio.' });
+  }
+};
+
 //POST
 export const createCardapio = async (req, res) => {
   try {
@@ -51,8 +65,10 @@ export const createCardapio = async (req, res) => {
     // Se vierem ingredientes no formato [{ productId: 1, quantityRequired: 0.150 }], vincula na ficha técnica
     if (Array.isArray(ingredients) && ingredients.length > 0) {
       for (const ing of ingredients) {
-        await novoPrato.addProduct(ing.productId, {
-          through: { quantityRequired: ing.quantityRequired },
+        await MenuItemIngredient.create({
+          menuItemId: novoPrato.id,
+          productId: ing.productId,
+          quantityRequired: ing.quantityRequired,
         });
       }
     }

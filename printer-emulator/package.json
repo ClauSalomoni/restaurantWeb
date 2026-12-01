@@ -1,0 +1,9 @@
+{
+  "name": "printer-emulator",
+  "version": "1.0.0",
+  "description": "Emulador simples de impressora térmica ESC/POS para testes",
+  "type": "module",
+  "scripts": {
+    "start": "node emulador.js"
+  }
+}

@@ -1,7 +1,8 @@
-import { Calendar, PaperBag, User, LogOut } from "lucide-react";
-import { Profiler, useState, useEffect } from "react";
+import { PaperBag, User, LogOut } from "lucide-react";
+import { useState, useEffect } from "react";
 import { LoginModal } from "./LoginModal";
 import { CadastroModal } from "./CadastroModal";
+import { MinhasReservasDropdown } from "./MinhasReservasDropdown";
 import { Link } from "react-router-dom";
 import { formatarMoeda } from "../src/utils/formatarMoeda";
 
@@ -82,10 +83,7 @@ export const Header = ({ qtdItens = 0, valor = 0 }) => {
         {/* Renderização condicional: se logado, mostra nome e sair; senão, o botão de login */}
         {user ? (
           <div className="flex flex-row items-center gap-5">
-            <div className="flex flex-row gap-2">
-              <Calendar></Calendar>
-              <p className="font-['coolvetica']">Minhas reservas</p>
-            </div>
+            <MinhasReservasDropdown></MinhasReservasDropdown>
             <div className="flex flex-row gap-2 border bg-white p-1 rounded-md">
               <PaperBag color="#A23E18"></PaperBag>
               <code>

@@ -28,6 +28,10 @@ TableSession.belongsTo(Table, { foreignKey: "tableId" });
 Reservation.hasOne(TableSession, { foreignKey: "reservationId" });
 TableSession.belongsTo(Reservation, { foreignKey: "reservationId" });
 
+// Pedido antecipado: feito junto com a reserva, antes do cliente chegar
+Reservation.hasMany(Order, { foreignKey: "reservationId" });
+Order.belongsTo(Reservation, { foreignKey: "reservationId" });
+
 TableSession.hasMany(Order, { foreignKey: "sessionId" });
 Order.belongsTo(TableSession, { foreignKey: "sessionId" });
 

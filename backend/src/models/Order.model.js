@@ -15,6 +15,11 @@ export const Order = sequelize.define('Order', {
     allowNull: false,
     defaultValue: 0.0,
   },
+  // Observações do cliente, ex: "sem cebola"
+  notes: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+  },
 
 }, {timestamps: true});
 

@@ -18,7 +18,8 @@ export const AdminCardapio = () => {
 
   const fetchCardapio = async () => {
     try {
-      const res = await api.get("/cardapio");
+      // Rota da equipe: traz também os pratos pausados
+      const res = await api.get("/cardapio/admin");
       setItems(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       console.error("Erro ao carregar cardápio:", err);
